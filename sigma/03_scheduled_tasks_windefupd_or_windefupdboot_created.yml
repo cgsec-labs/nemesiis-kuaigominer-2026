@@ -1,0 +1,15 @@
+title: Scheduled tasks WinDefUpd or WinDefUpdBoot created
+id: 6f0e7b0a-5a39-4f6e-9a55-1d2c7c1f0a03
+status: experimental
+author: CGSEC
+license: DRL-1.1
+description: Task names the Autohunt worm creates (every 30 minutes and at logon, as SYSTEM). Not Windows Defender tasks.
+logsource: { category: process_creation, product: windows }
+detection:
+  sel:
+    Image|endswith: '\schtasks.exe'
+    CommandLine|contains: '/create'
+  name:
+    CommandLine|contains: ['WinDefUpd', 'NET Framework NGEN v3.5.30729.5420']
+  condition: sel and name
+level: critical

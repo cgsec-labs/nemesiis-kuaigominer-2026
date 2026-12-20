@@ -1,0 +1,11 @@
+title: RNSMWARE ransomware file artefacts
+id: 6f0e7b0a-5a39-4f6e-9a55-1d2c7c1f0a06
+status: experimental
+author: CGSEC
+license: DRL-1.1
+logsource: { category: file_event, product: windows }
+detection:
+  sel:
+    TargetFilename|endswith: ['\_hostkey.dat', '\_progress.dat', '\!!!READ_ME_TO_RESTORE!!!.txt']
+  condition: sel
+level: critical

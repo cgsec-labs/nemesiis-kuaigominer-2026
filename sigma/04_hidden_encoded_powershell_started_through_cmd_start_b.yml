@@ -1,0 +1,14 @@
+title: Hidden encoded PowerShell started through cmd start /b
+id: 6f0e7b0a-5a39-4f6e-9a55-1d2c7c1f0a04
+status: experimental
+author: CGSEC
+license: DRL-1.1
+description: powershell -nop -w hidden -enc, the Autohunt worm's first download method and its task action.
+logsource: { category: process_creation, product: windows }
+detection:
+  sel:
+    Image|endswith: '\powershell.exe'
+    CommandLine|contains|all: ['-nop', '-w hidden', '-enc']
+  condition: sel
+falsepositives: [Management tools that use encoded commands; combine with parent w3wp.exe or cmd.exe]
+level: medium

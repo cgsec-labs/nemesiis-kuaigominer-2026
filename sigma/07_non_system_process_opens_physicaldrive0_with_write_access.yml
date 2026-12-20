@@ -1,0 +1,21 @@
+title: Non-system process opens PhysicalDrive0 with write access
+id: 6f0e7b0a-5a39-4f6e-9a55-1d2c7c1f0a07
+status: experimental
+author: CGSEC
+license: DRL-1.1
+description: A process outside the Windows system folders opens the first physical disk for writing. The Gh0st-based RAT (Gh0stCringe) installed by the Autohunt loader does this before it overwrites the boot sector on an operator's command. Needs telemetry that records opens of the raw disk device together with the access requested, such as an EDR file-open event or the Microsoft-Windows-Kernel-File ETW provider. Sysmon alone does not record it (its event 9 logs raw reads only). Map FileName and DesiredAccess to your product's field names and access format. Not tested against a SIEM.
+logsource: { category: file_access, product: windows }
+detection:
+  disk:
+    FileName|endswith: ['\PhysicalDrive0', '\Harddisk0\DR0']
+  write:
+    DesiredAccess|contains: ['WRITE', '0x40000000', '0xC0000000', '0xc0000000', '0x10000000']
+  system_path:
+    Image|startswith: ['C:\Windows\System32\', 'C:\Windows\SysWOW64\', 'C:\Windows\WinSxS\']
+  system_proc:
+    Image: 'System'
+  condition: disk and write and not 1 of system_*
+falsepositives:
+  - Software protected with Themida/WinLicense, which opens the disk this way at start-up
+  - Disk imaging, partitioning, backup and encryption tools installed outside the Windows folders
+level: high
