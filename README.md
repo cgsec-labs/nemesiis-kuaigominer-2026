@@ -9,7 +9,7 @@ The write-up explains what each indicator is and how far the evidence goes. This
 
 | Path | What it is |
 |---|---|
-| `autohunt-iocs.csv` | 113 indicators: file hashes, domains, addresses, URLs, paths, task names and wallet strings |
+| `autohunt-iocs.csv` | 112 indicators: file hashes, domains, addresses, URLs, paths, task names and wallet strings |
 | `yara/nemesiis_autohunt.yar` | Six YARA rules |
 | `sigma/` | Seven Sigma rules, one per file |
 | `SHA256SUMS` | Checksums of the files above |
@@ -75,3 +75,5 @@ sha256sum -c SHA256SUMS
 ## Corrections
 
 Corrections and new findings are recorded in the Updates section of the write-up, which also gives the contact address.
+
+- **21 December 2026:** removed `dc1d54dab6ec8c00f70137927504e4f222c8395f10760b6beecfcfa94e08249f` from `autohunt-iocs.csv`. It is a harmless 1 KB web page that a sandbox saved under the worm's file name, and it was listed as a worm build in error. If you loaded the earlier file into a blocking tool, remove this hash.
