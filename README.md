@@ -1,4 +1,4 @@
-# NemesIIS / KuaiGoMiner 2026: indicators and detection rules
+# NemesIIS / KuaiGoMiner 2026: indicators, detection rules and an IIS defence checker
 
 Companion data for the CGSEC write-up
 **[A 2019 Mining Botnet's Wallet in NemesIIS: a Worm and a Ransomware Delivery](https://cgsec.dev/research/nemesiis-kuaigominer-2026/)**.
@@ -12,13 +12,15 @@ The write-up explains what each indicator is and how far the evidence goes. This
 | `autohunt-iocs.csv` | 113 indicators: file hashes, domains, addresses, URLs, paths, task names and wallet strings |
 | `yara/nemesiis_autohunt.yar` | Six YARA rules |
 | `sigma/` | Seven Sigma rules, one per file |
-| `SHA256SUMS` | Checksums of the files above |
-| `LICENSE-RULES`, `LICENSE-DATA` | Licence texts |
+| `tools/Test-IisChildProcessBlock.ps1` | Checks whether an IIS server can block child processes of `w3wp.exe`, and turns the block on or off |
+| `SHA256SUMS` | Checksums of the files in this repository |
+| `LICENSE-RULES`, `LICENSE-DATA`, `LICENSE-TOOLS` | Licence texts |
 
 ## Status: experimental
 
 - **YARA:** tested on the public samples and on clean files. No rule matched any of 20,325 files from a clean Windows Server 2022 installation, 17,963 files in a Linux container, or three common installers and the 946 files extracted from them.
 - **Sigma:** not yet run against a SIEM. Test and tune the rules before you alert on them.
+- **Checker script:** tested in a lab on Windows Server 2022 with .NET Framework 4.8 only. Not tested with SharePoint or Exchange.
 
 ## Indicators
 
@@ -61,6 +63,28 @@ yara -r yara/nemesiis_autohunt.yar /path/to/scan
 
 Rule 07 needs telemetry that records opens of the raw disk device with the access requested, such as an EDR file-open event. It also fires on software protected with Themida/WinLicense and on disk imaging tools.
 
+## Checker script
+
+NemesIIS needs the IIS worker process to start a compiler. Windows has a setting that blocks child processes of `w3wp.exe`, but it covers every site on the server and breaks sites that compile their own pages. The script shows which sites would break before you turn it on. The tests behind it are in **[Hardening IIS Against NemesIIS: Three Built-in Defences, Tested](https://cgsec.dev/research/hardening-iis-against-nemesiis/)**.
+
+Run it from an elevated PowerShell window:
+
+| Command | What it does |
+|---|---|
+| `.\Test-IisChildProcessBlock.ps1` | Reports each application as Candidate, Review or Not ready. Changes nothing |
+| `… -Audit` | Logs what would be blocked, blocks nothing |
+| `… -ShowAudit` | Shows what was logged, by application pool |
+| `… -Enable` | Turns the block on. Refuses if any application is not a Candidate, unless you add `-Force` |
+| `… -Disable` | Turns block and audit off |
+
+Restart IIS after each change; the script does not do it. When you turn the block on, also clear the `Temporary ASP.NET Files` folders, because pages compiled earlier keep running. If you suspect a compromise, copy the folders first.
+
+**Limits:**
+
+- Install Microsoft's December 2026 updates first. The block does not replace them.
+- It does not stop code that already runs inside `w3wp.exe`, or an attacker who holds stolen machine keys.
+- In our test, a classic CGI program still started with the block on. `-ShowAudit` does not show it; the Security log does, as event 4688, if process-creation auditing is on.
+
 ## Verify the files
 
 ```
@@ -70,6 +94,7 @@ sha256sum -c SHA256SUMS
 ## Licences
 
 - The rules in `yara/` and `sigma/` are under the Detection Rule License (DRL) 1.1, see `LICENSE-RULES`.
+- The script in `tools/` is under the MIT licence, see `LICENSE-TOOLS`.
 - `autohunt-iocs.csv` and this README are under Creative Commons Attribution 4.0 International (CC BY 4.0), see `LICENSE-DATA`. Credit CGSEC.
 
 ## Corrections
