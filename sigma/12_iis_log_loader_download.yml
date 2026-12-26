@@ -1,0 +1,14 @@
+title: Loader downloaded from an IIS website
+id: 6f0e7b0a-5a39-4f6e-9a55-1d2c7c1f0a12
+status: experimental
+author: CGSEC
+license: DRL-1.1
+description: The Autohunt loader requests /images/SyncHost.exe with the user agent MicrosoftEdgeUpdate. Status 200 means this server handed out the loader and is probably infected; another status means a computer tried.
+logsource: { category: webserver, product: windows, service: iis }
+detection:
+  sel:
+    cs-uri-stem|endswith: '/images/SyncHost.exe'
+  agent:
+    cs-user-agent: 'MicrosoftEdgeUpdate'
+  condition: sel and agent
+level: critical

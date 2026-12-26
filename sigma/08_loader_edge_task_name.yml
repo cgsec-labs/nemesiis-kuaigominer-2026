@@ -1,0 +1,15 @@
+title: Microsoft Edge update task name created for a program outside the Edge folder
+id: 6f0e7b0a-5a39-4f6e-9a55-1d2c7c1f0a08
+status: experimental
+author: CGSEC
+license: DRL-1.1
+description: Without SYSTEM rights the Autohunt loader uses schtasks to create tasks under the genuine Edge task name MicrosoftEdgeUpdateTaskMachineCore. The genuine task starts MicrosoftEdgeUpdate.exe from Microsoft\EdgeUpdate.
+logsource: { category: process_creation, product: windows }
+detection:
+  sel:
+    Image|endswith: '\schtasks.exe'
+    CommandLine|contains|all: ['/create', 'MicrosoftEdgeUpdateTaskMachine']
+  genuine:
+    CommandLine|contains: '\Microsoft\EdgeUpdate\MicrosoftEdgeUpdate.exe'
+  condition: sel and not genuine
+level: high

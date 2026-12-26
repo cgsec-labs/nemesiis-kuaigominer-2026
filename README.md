@@ -11,7 +11,7 @@ The write-up explains what each indicator is and how far the evidence goes. This
 |---|---|
 | `autohunt-iocs.csv` | 124 indicators: file hashes, domains, addresses, URLs, paths, task names and wallet strings |
 | `yara/nemesiis_autohunt.yar` | Six YARA rules |
-| `sigma/` | Seven Sigma rules, one per file |
+| `sigma/` | Twelve Sigma rules, one per file |
 | `tools/Test-IisChildProcessBlock.ps1` | Checks whether an IIS server can block child processes of `w3wp.exe`, and turns the block on or off |
 | `SHA256SUMS` | Checksums of the files in this repository |
 | `LICENSE-RULES`, `LICENSE-DATA`, `LICENSE-TOOLS` | Licence texts |
@@ -20,6 +20,7 @@ The write-up explains what each indicator is and how far the evidence goes. This
 
 - **YARA:** tested on the public samples and on clean files. No rule matched any of 20,325 files from a clean Windows Server 2022 installation, 17,963 files in a Linux container, or three common installers and the 946 files extracted from them.
 - **Sigma:** not yet run against a SIEM. Test and tune the rules before you alert on them.
+  - Rules 08 to 12 were tested on Sysmon, Security and IIS logs from five lab boots, with our own small matcher. Two loader builds ran in four of them, and each rule matched in at least one. None matched in the fifth, where every loader was blocked, or on eight harmless lookalikes we wrote. False alarms on a busy network are not measured.
 - **Checker script:** tested in a lab on Windows Server 2022 with .NET Framework 4.8 only. Not tested with SharePoint or Exchange.
 
 ## Indicators
@@ -60,6 +61,17 @@ yara -r yara/nemesiis_autohunt.yar /path/to/scan
 | `05_…` | The ransomware's commands before it encrypts | process creation | critical |
 | `06_…` | The ransomware's files | file event | critical |
 | `07_…` | A non-system process opening `PhysicalDrive0` with write access | file access | high |
+| `08_…` | A task with Microsoft Edge's update task name, created for a program outside the Edge folder | process creation | high |
+| `09_…` | `SyncHost.exe` written to an `images` folder | file event | critical |
+| `10_…` | `PNP_<number>.exe` started from a Temp folder | process creation | critical |
+| `11_…` | `ftp.exe` running the script `ftpdl.txt` | process creation | critical |
+| `12_…` | The loader requested from an IIS website | IIS log | critical |
+
+Rules 08 to 12 cover the loader:
+
+- Rules 09 to 12 rest on names the attacker can change. They cover builds seen since 16 December 2026; rule 10 covers only the builds of 19 and 24 December.
+- Rules 03 and 08 match the attempt to create a task, even if Windows refuses it.
+- Rule 12: status 200 means your server handed out the loader and is probably infected. Any other status means a computer asked for it.
 
 Rule 07 needs telemetry that records opens of the raw disk device with the access requested, such as an EDR file-open event. It also fires on software protected with Themida/WinLicense and on disk imaging tools.
 
@@ -104,3 +116,4 @@ Corrections and new findings are recorded in the Updates section of the write-up
 - **21 December 2026:** removed `dc1d54dab6ec8c00f70137927504e4f222c8395f10760b6beecfcfa94e08249f` from `autohunt-iocs.csv`. It is a harmless 1 KB web page that a sandbox saved under the worm's file name, and it was listed as a worm build in error. If you loaded the earlier file into a blocking tool, remove this hash.
 - **21 December 2026:** added `4d5708a0dc9c77e74458cf9b34adeb5ff6eddcdc3cc6474489c02b9a5834aada`, a worm build with a PE timestamp of 11 December that we read from a public sandbox memory image after publication.
 - **26 December 2026:** added 11 indicators: ransomware builds B and C and the protected form of C, two loader builds, two worm builds, PrintNotifyPotato, `my.robifirex.com`, loader file names and the XenoRAT task name. Reworded `103.151.53.149`: it is probably another victim (inference).
+- **26 December 2026:** added Sigma rules 08 to 12, which cover the loader. No earlier rule changed.

@@ -1,0 +1,12 @@
+title: SyncHost.exe written to an images folder
+id: 6f0e7b0a-5a39-4f6e-9a55-1d2c7c1f0a09
+status: experimental
+author: CGSEC
+license: DRL-1.1
+description: Autohunt loader builds since 16 December 2026 copy themselves to \images\SyncHost.exe under the server's IIS websites, so that other victims download the loader from there. The genuine SyncHost.exe is in System32 and SysWOW64.
+logsource: { category: file_event, product: windows }
+detection:
+  sel:
+    TargetFilename|endswith: '\images\SyncHost.exe'
+  condition: sel
+level: critical
