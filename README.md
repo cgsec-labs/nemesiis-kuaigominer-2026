@@ -9,7 +9,7 @@ The write-up explains what each indicator is and how far the evidence goes. This
 
 | Path | What it is |
 |---|---|
-| `autohunt-iocs.csv` | 113 indicators: file hashes, domains, addresses, URLs, paths, task names and wallet strings |
+| `autohunt-iocs.csv` | 124 indicators: file hashes, domains, addresses, URLs, paths, task names and wallet strings |
 | `yara/nemesiis_autohunt.yar` | Six YARA rules |
 | `sigma/` | Seven Sigma rules, one per file |
 | `tools/Test-IisChildProcessBlock.ps1` | Checks whether an IIS server can block child processes of `w3wp.exe`, and turns the block on or off |
@@ -103,3 +103,4 @@ Corrections and new findings are recorded in the Updates section of the write-up
 
 - **21 December 2026:** removed `dc1d54dab6ec8c00f70137927504e4f222c8395f10760b6beecfcfa94e08249f` from `autohunt-iocs.csv`. It is a harmless 1 KB web page that a sandbox saved under the worm's file name, and it was listed as a worm build in error. If you loaded the earlier file into a blocking tool, remove this hash.
 - **21 December 2026:** added `4d5708a0dc9c77e74458cf9b34adeb5ff6eddcdc3cc6474489c02b9a5834aada`, a worm build with a PE timestamp of 11 December that we read from a public sandbox memory image after publication.
+- **26 December 2026:** added 11 indicators: ransomware builds B and C and the protected form of C, two loader builds, two worm builds, PrintNotifyPotato, `my.robifirex.com`, loader file names and the XenoRAT task name. Reworded `103.151.53.149`: it is probably another victim (inference).
