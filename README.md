@@ -9,7 +9,7 @@ The write-up explains what each indicator is and how far the evidence goes. This
 
 | Path | What it is |
 |---|---|
-| `autohunt-iocs.csv` | 133 indicators: file hashes, domains, addresses, URLs, paths, task names and wallet strings |
+| `autohunt-iocs.csv` | 137 indicators: file hashes, domains, addresses, URLs, paths, task names and wallet strings |
 | `yara/nemesiis_autohunt.yar` | Six YARA rules |
 | `sigma/` | Twelve Sigma rules, one per file |
 | `tools/Test-IisChildProcessBlock.ps1` | Checks whether an IIS server can block child processes of `w3wp.exe`, and turns the block on or off |
