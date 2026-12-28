@@ -9,7 +9,7 @@ The write-up explains what each indicator is and how far the evidence goes. This
 
 | Path | What it is |
 |---|---|
-| `autohunt-iocs.csv` | 137 indicators: file hashes, domains, addresses, URLs, paths, task names and wallet strings |
+| `autohunt-iocs.csv` | 142 indicators: file hashes, domains, addresses, URLs, paths, task names and wallet strings |
 | `yara/nemesiis_autohunt.yar` | Six YARA rules |
 | `sigma/` | Twelve Sigma rules, one per file |
 | `tools/Test-IisChildProcessBlock.ps1` | Checks whether an IIS server can block child processes of `w3wp.exe`, and turns the block on or off |
@@ -69,7 +69,7 @@ yara -r yara/nemesiis_autohunt.yar /path/to/scan
 
 Rules 08 to 12 cover the loader:
 
-- Rules 09 to 12 rest on names the attacker can change. They cover builds seen since 16 December 2026; rule 10 covers only the builds of 19 and 24 December.
+- Rules 09 to 12 rest on names the attacker can change. They cover builds seen since 16 December 2026; rule 10 covers only the loader builds of 19, 24 and 27 December and ransomware build D.
 - Rules 03 and 08 match the attempt to create a task, even if Windows refuses it.
 - Rule 12: status 200 means your server handed out the loader and is probably infected. Any other status means a computer asked for it.
 
@@ -118,3 +118,4 @@ Corrections and new findings are recorded in the Updates section of the write-up
 - **26 December 2026:** added 11 indicators: ransomware builds B and C and the protected form of C, two loader builds, two worm builds, PrintNotifyPotato, `my.robifirex.com`, loader file names and the XenoRAT task name. Reworded `103.151.53.149`: it is probably another victim (inference).
 - **26 December 2026:** added Sigma rules 08 to 12, which cover the loader. No earlier rule changed.
 - **26 December 2026:** added seven worm builds and one loader build, first seen between 16 and 25 December.
+- **28 December 2026:** added 5 indicators: a loader build of 27 December that collects AI service keys, its report address and its list file, ransomware build D and a worm build of 27 December. Rule 10 now also matches the file name ransomware build D uses. The `cliudbet.com` row now credits Microsoft's Defender rule, which held the domain by 17 December.
