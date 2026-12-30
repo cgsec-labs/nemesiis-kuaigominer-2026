@@ -5,11 +5,14 @@ Companion data for the CGSEC write-up
 
 The write-up explains what each indicator is and how far the evidence goes. This repository holds the machine-readable parts. No samples are included.
 
+`gunlib-iocs.csv` covers a second, separate operator that the write-up does not describe. See [A second operator: GUNLIB](#a-second-operator-gunlib).
+
 ## Contents
 
 | Path | What it is |
 |---|---|
 | `autohunt-iocs.csv` | 142 indicators: file hashes, domains, addresses, URLs, paths, task names and wallet strings |
+| `gunlib-iocs.csv` | 102 indicators for a second operator, the GUNLIB mining worm and its PowerShell ransomware |
 | `yara/nemesiis_autohunt.yar` | Six YARA rules |
 | `sigma/` | Twelve Sigma rules, one per file |
 | `tools/Test-IisChildProcessBlock.ps1` | Checks whether an IIS server can block child processes of `w3wp.exe`, and turns the block on or off |
@@ -32,6 +35,39 @@ The write-up explains what each indicator is and how far the evidence goes. This
 - `status` says whether the indicator was reported before, is public data only, or is first described in the write-up.
 
 The indicators are **not defanged**, so that tools can read them. Do not open them in a browser. The write-up shows the same indicators defanged.
+
+### A second operator: GUNLIB
+
+`gunlib-iocs.csv` has the same six columns. It covers a mining worm that calls itself GUNLIB and the PowerShell ransomware it has carried since 22 December 2026. We found no file, server, wallet or code shared with the operator of the write-up.
+
+Two reports describe this kit, and the file builds on them:
+
+- iZOOlogic, [Open Directory, Open Season](https://izoologic.com/threat-advisory/open-directory-open-season-how-one-operators-mistake-exposed-a-145-country-nemesiis-worm/) (17 December): the worm, its servers and its first mining wallet.
+- Cyfar, [NemesIIS Worm Ransomware: Intact Files Until December 25th](https://cyfar.ca/engagements/nemesiis-worm-ransomware-intact-files-until-december-25th) (28 December): eight ransomware versions of 22 to 25 December, the key file on disk and a decryptor.
+
+What the file adds is the kit's state from 26 to 30 December:
+
+- **Servers:** one more address, the host name `s5`, and HTTPS on port 8443.
+- **Encrypted files:** extension `.HappyQQ`, with notes `!RANSOM!.txt` and `!RANSOM!.html`.
+- **Key handling:** from 29 December the ransomware keeps no key file. The key exists only in its `/RKEY-` request and in the `/rkey.tsv` reply from its server.
+- **Persistence:** a Run value `NemesiWorm` and an `AppInit_DLLs` entry.
+- **Renamed traces:** new mutex names, new status requests, a random worm port in place of 8090.
+- **Hashes:** 55 files of the kit, 51 of them in no report we found.
+
+`status` has three values in this file:
+
+- `previously reported`: in one of the two reports above.
+- `public data, not in a vendor report we found`: a hash that URLhaus records and no report lists.
+- `not in a report we found (30 Dec 2026)`: first described here.
+
+How far the evidence goes:
+
+- **Hashes** are the files we hold. Each was checked against its hash.
+- **Rows that cite a lab run** were observed in an offline virtual machine with no network, in runs of a 28 December and a 30 December ransomware version.
+- **Rows that cite a static read** come from the scripts' code and were not observed running.
+- **Servers** were never contacted. They are listed from the scripts, the two reports and URLhaus records.
+
+The kit has changed daily, so expect these indicators to age quickly.
 
 ## YARA rules
 
@@ -119,3 +155,4 @@ Corrections and new findings are recorded in the Updates section of the write-up
 - **26 December 2026:** added Sigma rules 08 to 12, which cover the loader. No earlier rule changed.
 - **26 December 2026:** added seven worm builds and one loader build, first seen between 16 and 25 December.
 - **28 December 2026:** added 5 indicators: a loader build of 27 December that collects AI service keys, its report address and its list file, ransomware build D and a worm build of 27 December. Rule 10 now also matches the file name ransomware build D uses. The `cliudbet.com` row now credits Microsoft's Defender rule, which held the domain by 17 December.
+- **30 December 2026:** added `gunlib-iocs.csv`, 102 indicators for a second, separate operator (the GUNLIB mining worm and its PowerShell ransomware). No row in `autohunt-iocs.csv` and no rule changed.
