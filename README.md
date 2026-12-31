@@ -12,7 +12,7 @@ The write-up explains what each indicator is and how far the evidence goes. This
 | Path | What it is |
 |---|---|
 | `autohunt-iocs.csv` | 142 indicators: file hashes, domains, addresses, URLs, paths, task names and wallet strings |
-| `gunlib-iocs.csv` | 142 indicators for a second operator, the GUNLIB mining worm and its PowerShell ransomware |
+| `gunlib-iocs.csv` | 147 indicators for a second operator, the GUNLIB mining worm and its PowerShell ransomware |
 | `yara/nemesiis_autohunt.yar` | Six YARA rules |
 | `sigma/` | Twelve Sigma rules, one per file |
 | `tools/Test-IisChildProcessBlock.ps1` | Checks whether an IIS server can block child processes of `w3wp.exe`, and turns the block on or off |
@@ -53,7 +53,7 @@ What the file adds is the kit's state from 26 to 30 December:
 - **Key handling:** versions first seen on URLhaus from 29 December write no key file (the first we hold is `7028eb4d`; read from its code). In our runs of two 30 December versions no key file existed, and the key was in the `/RKEY-` request and the `/rkey.tsv` reply from the server. A key file left by an older version was read, reused and deleted.
 - **Persistence:** a Run value `NemesiWorm` and an `AppInit_DLLs` entry.
 - **Renamed traces:** new mutex names, new status requests, a random worm port in place of 8090.
-- **Hashes:** 95 files of the kit, every one we hold. 83 of them are in no report we found; the other 12 are marked `previously reported`.
+- **Hashes:** 100 files of the kit, every one we hold. 88 of them are in no report we found; the other 12 are marked `previously reported`.
 
 `status` has three values in this file:
 
@@ -159,3 +159,4 @@ Corrections and new findings are recorded in the Updates section of the write-up
 - **30 December 2026:** added `gunlib-iocs.csv`, 102 indicators for a second, separate operator (the GUNLIB mining worm and its PowerShell ransomware). No row in `autohunt-iocs.csv` and no rule changed.
 - **30 December 2026:** corrected three rows of `gunlib-iocs.csv` and the key-handling line above. They said the ransomware keeps no key file "from 29 December" and that "the 29 Dec version deletes it". That date came from a note in the code. What we hold is a version first seen on 29 December that writes no key file (read, not run) and two 30 December versions in which we observed it. Also added 32 hashes of versions first seen from 27 to 30 December, and a credit to MessFreeSecurity, whose reports of 13 and 14 December predate the two we had cited.
 - **31 December 2026:** added eight file hashes to `gunlib-iocs.csv` that Cyfar published (seven ransomware scripts and one file-server script), marked `previously reported`. The file now lists all 95 files of the kit we hold. No other row changed.
+- **31 December 2026:** added five file hashes first seen on URLhaus on 30 and 31 December: two ransomware scripts and three worm scripts. The two ransomware scripts were read and not run; their key handling, encryption and unlock code is the same as in `3b620b83`. The file now lists 100 files.
