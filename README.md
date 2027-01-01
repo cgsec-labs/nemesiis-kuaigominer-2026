@@ -40,9 +40,10 @@ The indicators are **not defanged**, so that tools can read them. Do not open th
 
 `gunlib-iocs.csv` has the same six columns. It covers a mining worm that calls itself GUNLIB and the PowerShell ransomware it has carried since 22 December 2026. We found no file, server, wallet or code shared with the operator of the write-up.
 
-Three reports describe this kit, and the file builds on them:
+Four reports describe this kit, and the file builds on them:
 
 - MessFreeSecurity (WeChat, in Chinese; [repost on cn-sec](https://cn-sec.com/archives/5666749.html)) (13 and 14 December): the first seed address, the launcher, the kit's file names and its first mining wallet.
+- Previdian, [NemesIIS a Week On](https://blog.previdian.com/nemesiis-cve-2026-142748-mining-worm/) (15 December): the mining worm, its launcher, the `WinDefendUpdate` task, two mutexes and the operator's records.
 - iZOOlogic, [Open Directory, Open Season](https://izoologic.com/threat-advisory/open-directory-open-season-how-one-operators-mistake-exposed-a-145-country-nemesiis-worm/) (17 December): the worm, its servers and its first mining wallet.
 - Cyfar, [NemesIIS Worm Ransomware: Intact Files Until December 25th](https://cyfar.ca/engagements/nemesiis-worm-ransomware-intact-files-until-december-25th) (28 December): eight ransomware versions of 22 to 25 December, the key file on disk and a decryptor.
 
@@ -165,3 +166,4 @@ Corrections and new findings are recorded in the Updates section of the write-up
 - **31 December 2026:** added eight file hashes to `gunlib-iocs.csv` that Cyfar published (seven ransomware scripts and one file-server script), marked `previously reported`. The file now lists all 95 files of the kit we hold. No other row changed.
 - **31 December 2026:** added five file hashes first seen on URLhaus on 30 and 31 December: two ransomware scripts and three worm scripts. The two ransomware scripts were read and not run; their key handling, encryption and unlock code is the same as in `3b620b83`. The file now lists 100 files.
 - **1 January 2027:** added 10 rows to `gunlib-iocs.csv` from an offline read of the scripts first seen up to 31 December: the second web attack, movement over file shares (task `NemesiWorm`, `NemesiWorm.ps1` in a Startup folder), the restart page `wmrev.aspx` and its heartbeat file, 22 worm status requests and 19 list names. Five of the list names were reported by MessFreeSecurity; the other rows are in no report we found. No hash and no rule changed.
+- **1 January 2027:** added Previdian's report of 15 December to the credits above and to the source of three rows (`mirrors.txt`, the `WinDefendUpdate` task, the `NemSrvV1` mutex). We had missed it. No indicator changed.
