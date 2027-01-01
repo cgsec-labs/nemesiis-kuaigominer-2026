@@ -12,7 +12,7 @@ The write-up explains what each indicator is and how far the evidence goes. This
 | Path | What it is |
 |---|---|
 | `autohunt-iocs.csv` | 142 indicators: file hashes, domains, addresses, URLs, paths, task names and wallet strings |
-| `gunlib-iocs.csv` | 147 indicators for a second operator, the GUNLIB mining worm and its PowerShell ransomware |
+| `gunlib-iocs.csv` | 157 indicators for a second operator, the GUNLIB mining worm and its PowerShell ransomware |
 | `yara/nemesiis_autohunt.yar` | Six YARA rules |
 | `sigma/` | Twelve Sigma rules, one per file |
 | `tools/Test-IisChildProcessBlock.ps1` | Checks whether an IIS server can block child processes of `w3wp.exe`, and turns the block on or off |
@@ -46,20 +46,24 @@ Three reports describe this kit, and the file builds on them:
 - iZOOlogic, [Open Directory, Open Season](https://izoologic.com/threat-advisory/open-directory-open-season-how-one-operators-mistake-exposed-a-145-country-nemesiis-worm/) (17 December): the worm, its servers and its first mining wallet.
 - Cyfar, [NemesIIS Worm Ransomware: Intact Files Until December 25th](https://cyfar.ca/engagements/nemesiis-worm-ransomware-intact-files-until-december-25th) (28 December): eight ransomware versions of 22 to 25 December, the key file on disk and a decryptor.
 
-What the file adds is the kit's state from 26 to 30 December:
+What the file adds is the kit's state from 26 to 31 December:
 
 - **Servers:** one more address, the host name `s5`, and HTTPS on port 8443.
 - **Encrypted files:** extension `.HappyQQ`, with notes `!RANSOM!.txt` and `!RANSOM!.html`.
 - **Key handling:** versions first seen on URLhaus from 29 December write no key file (the first we hold is `7028eb4d`; read from its code). In our runs of two 30 December versions no key file existed, and the key was in the `/RKEY-` request and the `/rkey.tsv` reply from the server. A key file left by an older version was read, reused and deleted.
 - **Persistence:** a Run value `NemesiWorm` and an `AppInit_DLLs` entry.
 - **Renamed traces:** new mutex names, new status requests, a random worm port in place of 8090.
+- **A second web attack (scripts first seen from 29 December):** SQL injection in a login form at `/Login/CheckLogin`, after which SQL Server writes the web shell `px3.aspx` into the web root. It does not use CVE-2026-142748. The kit calls the target Learun, a .NET framework; we could not identify the affected products and did not reproduce the injection.
+- **Movement over file shares (30 and 31 December):** a copy of the worm over `C$`, then a remote scheduled task `NemesiWorm`, or a copy in a Startup folder when the task fails. The code we read holds no password list and no SMB exploit.
+- **A restart page (30 and 31 December):** `wmrev.aspx` in a web root restarts the kit when a visitor requests it.
+- **Lists the kit asks its servers for:** 19 file names. We hold none of them.
 - **Hashes:** 100 files of the kit, every one we hold. 88 of them are in no report we found; the other 12 are marked `previously reported`.
 
-`status` has three values in this file:
+`status` has three kinds of value in this file:
 
 - `previously reported`: in one of the three reports above.
 - `public data, not in a vendor report we found`: a hash that URLhaus records and no report lists.
-- `not in a report we found (30 Dec 2026)`: first described here.
+- `not in a report we found (<date>)`: first described here. The date is the day we checked the reports.
 
 How far the evidence goes:
 
@@ -160,3 +164,4 @@ Corrections and new findings are recorded in the Updates section of the write-up
 - **30 December 2026:** corrected three rows of `gunlib-iocs.csv` and the key-handling line above. They said the ransomware keeps no key file "from 29 December" and that "the 29 Dec version deletes it". That date came from a note in the code. What we hold is a version first seen on 29 December that writes no key file (read, not run) and two 30 December versions in which we observed it. Also added 32 hashes of versions first seen from 27 to 30 December, and a credit to MessFreeSecurity, whose reports of 13 and 14 December predate the two we had cited.
 - **31 December 2026:** added eight file hashes to `gunlib-iocs.csv` that Cyfar published (seven ransomware scripts and one file-server script), marked `previously reported`. The file now lists all 95 files of the kit we hold. No other row changed.
 - **31 December 2026:** added five file hashes first seen on URLhaus on 30 and 31 December: two ransomware scripts and three worm scripts. The two ransomware scripts were read and not run; their key handling, encryption and unlock code is the same as in `3b620b83`. The file now lists 100 files.
+- **1 January 2027:** added 10 rows to `gunlib-iocs.csv` from an offline read of the scripts first seen up to 31 December: the second web attack, movement over file shares (task `NemesiWorm`, `NemesiWorm.ps1` in a Startup folder), the restart page `wmrev.aspx` and its heartbeat file, 22 worm status requests and 19 list names. Five of the list names were reported by MessFreeSecurity; the other rows are in no report we found. No hash and no rule changed.
